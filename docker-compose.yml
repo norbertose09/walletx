@@ -1,0 +1,26 @@
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: walletx-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: walletx
+      POSTGRES_USER: walletx
+      POSTGRES_PASSWORD: walletx_dev_password
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - walletx_postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U walletx -d walletx"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  walletx_postgres_data:
