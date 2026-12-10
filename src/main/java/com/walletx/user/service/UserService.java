@@ -7,8 +7,11 @@ import com.walletx.user.repository.UserRepository;
 import com.walletx.user.entity.User;
 
 import com.walletx.wallet.service.WalletService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import java.nio.charset.StandardCharsets;
 
 import java.util.Locale;
 
@@ -17,11 +20,13 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final WalletService walletService;
+    private final PasswordEncoder passwordEncoder;
 
     //constructor injection
-    public UserService(UserRepository userRepository, WalletService walletService) {
+    public UserService(UserRepository userRepository, WalletService walletService, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.walletService = walletService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -35,10 +40,22 @@ public class UserService {
             throw new EmailAlreadyExistsException(email);
         }
 
+        int passwordBytes = request.password()
+                .getBytes(StandardCharsets.UTF_8).length;
+
+        if (passwordBytes > 72) {
+            throw new IllegalArgumentException(
+                    "Password exceeds the maximum supported length"
+            );
+        }
+
         User user = new User();
 
         user.setFullName(request.fullName().trim());
         user.setEmail(email);
+
+        String hashedPassword = passwordEncoder.encode(request.password());
+        user.setPasswordHash(hashedPassword);
 
         User savedUser = userRepository.save(user);
 

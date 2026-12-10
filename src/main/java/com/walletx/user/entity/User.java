@@ -21,6 +21,9 @@ public class User {
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
+    @Column(name = "password_hash", nullable = true, length = 255)
+    private String passwordHash;
+
     //constructors
     public User(){
 
@@ -54,5 +57,13 @@ public class User {
 
     public OffsetDateTime getCreatedAt(){
         return createdAt;
+    }
+
+    public String getPasswordHash(){
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash){
+        this.passwordHash = passwordHash;
     }
 }
